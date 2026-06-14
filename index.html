@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 Predictor</title>
+<meta name="description" content="Pick your winners for every round of the 2026 FIFA World Cup — official 48 teams, 12 groups, all knockout rounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --green-dark: #14532d;
+    --blue: #1d4ed8;
+    --blue-light: #dbeafe;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #dc2626;
+    --gold: #f59e0b;
+    --bg: #0a0f1e;
+    --bg2: #111827;
+    --bg3: #1f2937;
+    --bg4: #374151;
+    --border: #374151;
+    --border2: #4b5563;
+    --text: #f9fafb;
+    --text2: #d1d5db;
+    --text3: #9ca3af;
+    --accent: #10b981;
+    --accent2: #059669;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, #0a1628 0%, #0d2137 50%, #0a1628 100%);
+    border-bottom: 1px solid #1e3a5f;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 1rem;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-ball { font-size: 28px; }
+  .logo-text { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .logo-sub { font-size: 11px; color: #60a5fa; font-weight: 400; }
+  .header-badge {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(180deg, #0d2137 0%, #0a0f1e 100%);
+    padding: 3rem 1.5rem 2.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 0%, #93c5fd 50%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .hero p { font-size: 15px; color: var(--text2); max-width: 500px; margin: 0 auto 1.5rem; }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat strong { display: block; font-size: 22px; font-weight: 700; color: #34d399; }
+  .hero-stat span { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+
+  /* ── MAIN LAYOUT ── */
+  .main-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 1px;
+    margin-bottom: 1.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg2);
+    color: var(--text3);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .tab-btn:hover { background: var(--bg3); color: var(--text2); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: rgba(29,78,216,0.15);
+    border: 1px solid rgba(29,78,216,0.4);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #93c5fd;
+    margin-bottom: 1.25rem;
+  }
+
+  /* ── PROGRESS ── */
+  .prog-wrap { margin-bottom: 1.25rem; }
+  .prog-label { font-size: 12px; color: var(--text3); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .prog-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .35s ease; }
+
+  /* ── GROUPS GRID ── */
+  .groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .group-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    transition: border-color .2s;
+  }
+  .group-card:hover { border-color: var(--border2); }
+  .group-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .team-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background .12s;
+    border-bottom: 1px solid var(--border);
+  }
+  .team-row:last-child { border-bottom: none; }
+  .team-row:hover { background: var(--bg3); }
+  .team-flag { font-size: 15px; width: 22px; text-align: center; flex-shrink: 0; }
+  .team-name { font-size: 12px; flex: 1; color: var(--text2); }
+  .host-tag {
+    font-size: 9px;
+    background: rgba(245,158,11,0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 3px;
+  }
+  .q-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .q1 { background: rgba(22,163,74,0.2); color: #4ade80; border: 1px solid rgba(22,163,74,0.3); }
+  .q2 { background: rgba(29,78,216,0.2); color: #93c5fd; border: 1px solid rgba(29,78,216,0.3); }
+  .q3 { background: rgba(217,119,6,0.2); color: #fbbf24; border: 1px solid rgba(217,119,6,0.3); }
+
+  /* ── THIRD PLACE ── */
+  .third-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    margin-top: 1rem;
+  }
+  .third-btn {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg2);
+    color: var(--text2);
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .15s;
+  }
+  .third-btn:hover { background: var(--bg3); border-color: var(--border2); }
+  .third-btn.sel {
+    background: rgba(217,119,6,0.15);
+    border-color: rgba(217,119,6,0.5);
+    color: #fbbf24;
+  }
+
+  /* ── MATCHES ── */
+  .matches-list { display: flex; flex-direction: column; gap: 8px; }
+  .match-wrap { display: flex; align-items: center; gap: 10px; }
+  .match-num { min-width: 60px; font-size: 11px; color: var(--text3); text-align: right; flex-shrink: 0; }
+  .match-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex: 1;
+    max-width: 380px;
+    transition: border-color .15s;
+  }
+  .match-card:hover { border-color: var(--border2); }
+  .mteam {
+    padding: 7px 11px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background .12s;
+    color: var(--text2);
+  }
+  .mteam:first-child { border-bottom: 1px solid var(--border); }
+  .mteam:hover { background: var(--bg3); }
+  .mteam.winner {
+    background: rgba(16,185,129,0.15);
+    color: #34d399;
+    font-weight: 600;
+  }
+  .mteam.tbd { color: var(--text3); font-style: italic; cursor: default; }
+  .mteam.tbd:hover { background: transparent; }
+
+  /* ── FINAL ── */
+  .final-grid { display: grid; gap: 1.5rem; }
+  .final-section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+  /* ── CHAMPION ── */
+  .champion-box {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: linear-gradient(135deg, #0d2137 0%, #14432b 100%);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: var(--radius);
+    margin-top: 1rem;
+  }
+  .champ-flag { font-size: 64px; margin-bottom: 10px; }
+  .champ-name { font-size: 26px; font-weight: 700; color: #fff; }
+  .champ-lbl { font-size: 13px; color: #34d399; margin-top: 6px; }
+  .trophy-row { font-size: 28px; margin-top: 10px; letter-spacing: 4px; }
+
+  /* ── SUMMARY ── */
+  .sum-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .sum-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    text-align: center;
+  }
+  .sum-num { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .sum-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .results-table {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 10px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-rnd { font-size: 11px; color: var(--text3); min-width: 90px; flex-shrink: 0; }
+  .result-m { flex: 1; text-align: center; color: var(--text3); font-size: 11px; }
+  .result-w { color: #4ade80; font-weight: 600; white-space: nowrap; }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.25rem; }
+  .abtn {
+    padding: 9px 18px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .abtn:hover { background: var(--bg4); }
+  .abtn.accent { background: var(--accent); border-color: var(--accent2); color: #fff; }
+  .abtn.accent:hover { background: var(--accent2); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--text3);
+    font-size: 12px;
+  }
+  .site-footer a { color: var(--text3); text-decoration: none; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1rem 1.5rem; }
+    .hero-stats { gap: 1.25rem; }
+    .main-wrap { padding: 1rem; }
+    .groups-grid { grid-template-columns: 1fr 1fr; }
+    .match-num { display: none; }
+    .match-card { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-ball">⚽</span>
+      <div>
+        <div class="logo-text">WC2026 Predictor</div>
+        <div class="logo-sub">USA · Canada · Mexico</div>
+      </div>
+    </a>
+    <div class="header-badge">🏆 Official 48 Teams</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>FIFA World Cup 2026<br>Predictor</h1>
+  <p>Pick your winners for every round — from the group stage to the final at MetLife Stadium</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>48</strong><span>Teams</span></div>
+    <div class="hero-stat"><strong>12</strong><span>Groups</span></div>
+    <div class="hero-stat"><strong>104</strong><span>Matches</span></div>
+    <div class="hero-stat"><strong>3</strong><span>Host Nations</span></div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main-wrap">
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="showTab('groups')">📋 Group Stage</button>
+    <button class="tab-btn" onclick="showTab('third')">🥉 Third Place Selection</button>
+    <button class="tab-btn" onclick="showTab('r32')">⚡ Round of 32</button>
+    <button class="tab-btn" onclick="showTab('r16')">🎯 Round of 16</button>
+    <button class="tab-btn" onclick="showTab('qf')">💥 Quarter-Finals</button>
+    <button class="tab-btn" onclick="showTab('sf')">🔥 Semi-Finals</button>
+    <button class="tab-btn" onclick="showTab('final')">🏆 Final & 3rd Place</button>
+    <button class="tab-btn" onclick="showTab('summary')">📊 My Predictions</button>
+  </div>
+
+  <div id="groups" class="section active"></div>
+  <div id="third" class="section"></div>
+  <div id="r32" class="section"></div>
+  <div id="r16" class="section"></div>
+  <div id="qf" class="section"></div>
+  <div id="sf" class="section"></div>
+  <div id="final" class="section"></div>
+  <div id="summary" class="section"></div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>FIFA World Cup 2026 Predictor · June 11 – July 19, 2026</p>
+  <p style="margin-top:4px">USA · Canada · Mexico · Final: MetLife Stadium, New Jersey</p>
+</footer>
+
+<script>
+const GROUPS = {
+  A:{teams:[{n:"Mexico",f:"🇲🇽",host:true},{n:"South Africa",f:"🇿🇦"},{n:"South Korea",f:"🇰🇷"},{n:"Czechia",f:"🇨🇿"}]},
+  B:{teams:[{n:"Canada",f:"🇨🇦",host:true},{n:"Switzerland",f:"🇨🇭"},{n:"Qatar",f:"🇶🇦"},{n:"Bosnia & Herz.",f:"🇧🇦"}]},
+  C:{teams:[{n:"Brazil",f:"🇧🇷"},{n:"Morocco",f:"🇲🇦"},{n:"Haiti",f:"🇭🇹"},{n:"Scotland",f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"}]},
+  D:{teams:[{n:"USA",f:"🇺🇸",host:true},{n:"Paraguay",f:"🇵🇾"},{n:"Australia",f:"🇦🇺"},{n:"Türkiye",f:"🇹🇷"}]},
+  E:{teams:[{n:"Germany",f:"🇩🇪"},{n:"Curaçao",f:"🇨🇼"},{n:"Ivory Coast",f:"🇨🇮"},{n:"Ecuador",f:"🇪🇨"}]},
+  F:{teams:[{n:"Netherlands",f:"🇳🇱"},{n:"Japan",f:"🇯🇵"},{n:"Sweden",f:"🇸🇪"},{n:"Tunisia",f:"🇹🇳"}]},
+  G:{teams:[{n:"Belgium",f:"🇧🇪"},{n:"Egypt",f:"🇪🇬"},{n:"Iran",f:"🇮🇷"},{n:"New Zealand",f:"🇳🇿"}]},
+  H:{teams:[{n:"Spain",f:"🇪🇸"},{n:"Cape Verde",f:"🇨🇻"},{n:"Saudi Arabia",f:"🇸🇦"},{n:"Uruguay",f:"🇺🇾"}]},
+  I:{teams:[{n:"France",f:"🇫🇷"},{n:"Senegal",f:"🇸🇳"},{n:"Norway",f:"🇳🇴"},{n:"Iraq",f:"🇮🇶"}]},
+  J:{teams:[{n:"Argentina",f:"🇦🇷"},{n:"Algeria",f:"🇩🇿"},{n:"Austria",f:"🇦🇹"},{n:"Jordan",f:"🇯🇴"}]},
+  K:{teams:[{n:"Portugal",f:"🇵🇹"},{n:"DR Congo",f:"🇨🇩"},{n:"Uzbekistan",f:"🇺🇿"},{n:"Colombia",f:"🇨🇴"}]},
+  L:{teams:[{n:"England",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{n:"Croatia",f:"🇭🇷"},{n:"Ghana",f:"🇬🇭"},{n:"Panama",f:"🇵🇦"}]}
+};
+
+const R32_SLOTS=[
+  ['A1','C2'],['B1','D2'],['E1','G2'],['F1','H2'],
+  ['I1','K2'],['J1','L2'],['A2','C1'],['B2','D1'],
+  ['E2','G1'],['F2','H1'],['I2','K1'],['J2','L1'],
+  ['T1','T2'],['T3','T4'],['T5','T6'],['T7','T8']
+];
+
+const st={gp:{},tp:[],r32:Array(16).fill(null),r16:Array(8).fill(null),qf:Array(4).fill(null),sf:Array(2).fill(null),fin:null,third:null};
+
+function teamObj(name){
+  if(!name)return null;
+  for(const g of Object.values(GROUPS)){const t=g.teams.find(x=>x.n===name);if(t)return t;}
+  return{n:name,f:'🏳'};
+}
+
+function resolveSlot(code){
+  if(code[0]==='T'){const i=parseInt(code.slice(1))-1;return st.tp[i]?teamObj(st.tp[i]):null;}
+  const g=code[0],pos=code[1];const p=st.gp[g]||{};
+  return pos==='1'?teamObj(p.first):teamObj(p.second);
+}
+
+function r32m(){return R32_SLOTS.map(([a,b])=>[resolveSlot(a),resolveSlot(b)]);}
+function r16m(){const m=[];for(let i=0;i<8;i++)m.push([st.r32[i*2]?teamObj(st.r32[i*2]):null,st.r32[i*2+1]?teamObj(st.r32[i*2+1]):null]);return m;}
+function qfm(){const m=[];for(let i=0;i<4;i++)m.push([st.r16[i*2]?teamObj(st.r16[i*2]):null,st.r16[i*2+1]?teamObj(st.r16[i*2+1]):null]);return m;}
+function sfm(){const m=[];for(let i=0;i<2;i++)m.push([st.qf[i*2]?teamObj(st.qf[i*2]):null,st.qf[i*2+1]?teamObj(st.qf[i*2+1]):null]);return m;}
+function sfLosers(){return sfm().map(([a,b],i)=>{if(!st.sf[i]||!a||!b)return null;return st.sf[i]===a.n?b:a;});}
+
+function groupsDone(){return Object.keys(GROUPS).filter(g=>{const p=st.gp[g]||{};return p.first&&p.second;}).length;}
+
+function esc(s){return s.replace(/'/g,"&#39;").replace(/"/g,"&quot;");}
+
+/* ---- SAVE/LOAD LOCAL STORAGE ---- */
+function saveState(){try{localStorage.setItem('wc2026',JSON.stringify(st));}catch(e){}}
+function loadState(){
+  try{
+    const raw=localStorage.getItem('wc2026');
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    Object.assign(st,{
+      gp:saved.gp||{},tp:saved.tp||[],
+      r32:saved.r32||Array(16).fill(null),r16:saved.r16||Array(8).fill(null),
+      qf:saved.qf||Array(4).fill(null),sf:saved.sf||Array(2).fill(null),
+      fin:saved.fin||null,third:saved.third||null
+    });
+  }catch(e){}
+}
+
+/* ---- RENDER GROUPS ---- */
+function renderGroups(){
+  const prog=groupsDone();
+  let h=`<div class="info-box">Click a team to cycle through 1st → 2nd → 3rd place, or click again to clear. Top 2 from each group advance automatically to the Round of 32.</div>
+  <div class="prog-wrap"><div class="prog-label"><span>Groups completed</span><span>${prog}/12</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(prog/12*100)}%"></div></div></div>
+  <div class="groups-grid">`;
+  for(const[g,data]of Object.entries(GROUPS)){
+    const p=st.gp[g]||{};
+    h+=`<div class="group-card"><div class="group-title">Group ${g}</div>`;
+    data.teams.forEach(t=>{
+      let badge='';
+      if(p.first===t.n)badge=`<span class="q-badge q1">1st</span>`;
+      else if(p.second===t.n)badge=`<span class="q-badge q2">2nd</span>`;
+      else if(p.third===t.n)badge=`<span class="q-badge q3">3rd</span>`;
+      const htag=t.host?`<span class="host-tag">host</span>`:'';
+      h+=`<div class="team-row" onclick="cyclePick('${g}','${esc(t.n)}')">
+        <span class="team-flag">${t.f}</span>
+        <span class="team-name">${t.n}${htag}</span>${badge}
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  document.getElementById('groups').innerHTML=h;
+}
+
+window.cyclePick=function(g,name){
+  if(!st.gp[g])st.gp[g]={};
+  const p=st.gp[g];
+  if(p.first===name)p.first=null;
+  else if(p.second===name)p.second=null;
+  else if(p.third===name)p.third=null;
+  else if(!p.first)p.first=name;
+  else if(!p.second)p.second=name;
+  else if(!p.third)p.third=name;
+  saveState();renderGroups();propagateAll();
+};
+
+/* ---- THIRD PLACE ---- */
+function allThirds(){
+  return Object.entries(st.gp).filter(([,p])=>p.third).map(([g,p])=>{
+    const t=GROUPS[g].teams.find(x=>x.n===p.third);
+    return t?{...t,group:g}:null;
+  }).filter(Boolean);
+}
+
+function renderThird(){
+  const thirds=allThirds();
+  let h=`<div class="info-box">In 2026, the 8 best third-place teams from 12 groups advance to the Round of 32. First mark 3rd-place finishers in each group on the Group Stage tab, then select 8 here.</div>`;
+  if(!thirds.length){
+    document.getElementById('third').innerHTML=h+`<p style="color:var(--text3);font-size:13px;margin-top:1rem">Go to the Group Stage tab and mark 3rd-place teams first.</p>`;
+    return;
+  }
+  h+=`<p style="font-size:14px;font-weight:600;margin-bottom:6px">Third-place teams (${thirds.length} available)</p>
+  <p style="font-size:13px;color:var(--text3);margin-bottom:4px">Select exactly 8 to advance → <strong style="color:var(--accent)">${st.tp.length}/8 selected</strong></p>
+  <div class="third-grid">`;
+  thirds.forEach(t=>{
+    const sel=st.tp.includes(t.n);
+    h+=`<button class="third-btn ${sel?'sel':''}" onclick="toggleThird('${esc(t.n)}')">
+      <span>${t.f}</span>${t.n}<small style="opacity:.6;font-size:10px"> (Grp ${t.group})</small>
+    </button>`;
+  });
+  h+=`</div>`;
+  document.getElementById('third').innerHTML=h;
+}
+
+window.toggleThird=function(name){
+  const i=st.tp.indexOf(name);
+  if(i>=0)st.tp.splice(i,1);
+  else if(st.tp.length<8)st.tp.push(name);
+  saveState();renderThird();propagateAll();
+};
+
+/* ---- MATCH ROUND RENDERER ---- */
+function renderMatchRound(secId,matches,stateArr,roundName,fnName){
+  const done=stateArr.filter(Boolean).length;
+  let h=`<div class="prog-wrap"><div class="prog-label"><span>${roundName}</span><span>${done}/${matches.length} picked</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(done/matches.length*100)}%"></div></div></div><div class="matches-list">`;
+  matches.forEach(([a,b],i)=>{
+    const w=stateArr[i];
+    const an=a?.n,bn=b?.n;
+    const as=an?esc(an):'',bs=bn?esc(bn):'';
+    h+=`<div class="match-wrap">
+      <div class="match-num">Match ${i+1}</div>
+      <div class="match-card">
+        <div class="mteam ${w===an&&an?'winner':''} ${!a?'tbd':''}" ${an?`onclick="${fnName}(${i},'${as}')"`:''}>${a?a.f:''} ${an||'TBD'}</div>
+        <div class="mteam ${w===bn&&bn?'winner':''} ${!b?'tbd':''}" ${bn?`onclick="${fnName}(${i},'${bs}')"`:''}>${b?b.f:''} ${bn||'TBD'}</div>
+      </div></div>`;
+  });
+  h+=`</div>`;
+  document.getElementById(secId).innerHTML=h;
+}
+
+window.pickR32=function(i,n){st.r32[i]=st.r32[i]===n?null:n;saveState();renderR32();propagateAll();};
+window.pickR16=function(i,n){st.r16[i]=st.r16[i]===n?null:n;saveState();renderR16();propagateAll();};
+window.pickQF=function(i,n){st.qf[i]=st.qf[i]===n?null:n;saveState();renderQF();propagateAll();};
+window.pickSF=function(i,n){st.sf[i]=st.sf[i]===n?null:n;saveState();renderSF();propagateAll();};
+
+function renderR32(){renderMatchRound('r32',r32m(),st.r32,'Round of 32','pickR32');}
+function renderR16(){renderMatchRound('r16',r16m(),st.r16,'Round of 16','pickR16');}
+function renderQF(){renderMatchRound('qf',qfm(),st.qf,'Quarter-Finals','pickQF');}
+function renderSF(){renderMatchRound('sf',sfm(),st.sf,'Semi-Finals','pickSF');}
+
+/* ---- FINAL ---- */
+function renderFinal(){
+  const fa=st.sf[0]?teamObj(st.sf[0]):null;
+  const fb=st.sf[1]?teamObj(st.sf[1]):null;
+  const losers=sfLosers();
+  const[c,d]=[losers[0],losers[1]];
+  const cs=c?esc(c.n):'',ds=d?esc(d.n):'';
+  const fas=fa?esc(fa.n):'',fbs=fb?esc(fb.n):'';
+  let h=`<div class="final-grid">
+    <div>
+      <div class="final-section-title">🥉 Third Place Match</div>
+      <div class="match-card">
+        <div class="mteam ${st.third===c?.n&&c?'winner':''} ${!c?'tbd':''}" ${c?`onclick="pickThird('${cs}')"`:''}>${c?c.f:''} ${c?c.n:'TBD'}</div>
+        <div class="mteam ${st.third===d?.n&&d?'winner':''} ${!d?'tbd':''}" ${d?`onclick="pickThird('${ds}')"`:''}>${d?d.f:''} ${d?d.n:'TBD'}</div>
+      </div></div>
+    <div>
+      <div class="final-section-title">🏆 The Final — MetLife Stadium, New Jersey · July 19, 2026</div>
+      <div class="match-card">
+        <div class="mteam ${st.fin===fa?.n&&fa?'winner':''} ${!fa?'tbd':''}" ${fa?`onclick="pickFinal('${fas}')"`:''}>${fa?fa.f:''} ${fa?fa.n:'TBD'}</div>
+        <div class="mteam ${st.fin===fb?.n&&fb?'winner':''} ${!fb?'tbd':''}" ${fb?`onclick="pickFinal('${fbs}')"`:''}>${fb?fb.f:''} ${fb?fb.n:'TBD'}</div>
+      </div></div>`;
+  if(st.fin){
+    const ch=teamObj(st.fin);
+    h+=`<div class="champion-box">
+      <div class="champ-flag">${ch.f}</div>
+      <div class="champ-name">${ch.n}</div>
+      <div class="champ-lbl">Your 2026 World Cup Champion</div>
+      <div class="trophy-row">🥇🏆🥇</div>
+    </div>`;
+  }
+  h+=`</div>`;
+  document.getElementById('final').innerHTML=h;
+}
+
+window.pickThird=function(n){st.third=st.third===n?null:n;saveState();renderFinal();renderSummary();};
+window.pickFinal=function(n){st.fin=st.fin===n?null:n;saveState();renderFinal();renderSummary();};
+
+/* ---- SUMMARY ---- */
+function renderSummary(){
+  const gd=groupsDone(),r32d=st.r32.filter(Boolean).length,r16d=st.r16.filter(Boolean).length,qfd=st.qf.filter(Boolean).length,sfd=st.sf.filter(Boolean).length;
+  let h=`<div class="sum-stats-grid">
+    <div class="sum-card"><div class="sum-num">${gd}/12</div><div class="sum-lbl">Groups picked</div></div>
+    <div class="sum-card"><div class="sum-num">${st.tp.length}/8</div><div class="sum-lbl">3rd-place qualifiers</div></div>
+    <div class="sum-card"><div class="sum-num">${r32d}/16</div><div class="sum-lbl">Round of 32</div></div>
+    <div class="sum-card"><div class="sum-num">${r16d}/8</div><div class="sum-lbl">Round of 16</div></div>
+    <div class="sum-card"><div class="sum-num">${qfd}/4</div><div class="sum-lbl">Quarter-finals</div></div>
+    <div class="sum-card"><div class="sum-num">${sfd}/2</div><div class="sum-lbl">Semi-finals</div></div>
+  </div>`;
+  if(st.fin){
+    const ch=teamObj(st.fin);
+    h+=`<div class="champion-box" style="margin-bottom:1.5rem">
+      <div class="champ-flag">${ch.f}</div>
+      <div class="champ-name">${ch.n}</div>
+      <div class="champ-lbl">Your predicted 2026 World Cup Champion 🏆</div>
+    </div>`;
+  }
+  const rows=[];
+  const rm2=r32m();st.r32.forEach((w,i)=>{if(w){const[a,b]=rm2[i];rows.push({r:'Round of 32',m:`${a?.n||'?'} v ${b?.n||'?'}`,w});}});
+  const lm=r16m();st.r16.forEach((w,i)=>{if(w){const[a,b]=lm[i];rows.push({r:'Round of 16',m:`${a?.n||'?'} v ${b?.n||'?'}`,w});}});
+  const qm2=qfm();st.qf.forEach((w,i)=>{if(w){const[a,b]=qm2[i];rows.push({r:'Quarter-Final',m:`${a?.n||'?'} v ${b?.n||'?'}`,w});}});
+  const sm2=sfm();st.sf.forEach((w,i)=>{if(w){const[a,b]=sm2[i];rows.push({r:'Semi-Final',m:`${a?.n||'?'} v ${b?.n||'?'}`,w});}});
+  const ls=sfLosers();
+  if(st.third)rows.push({r:'3rd Place',m:`${ls[0]?.n||'?'} v ${ls[1]?.n||'?'}`,w:st.third});
+  const[fa,fb]=[st.sf[0]?teamObj(st.sf[0]):null,st.sf[1]?teamObj(st.sf[1]):null];
+  if(st.fin)rows.push({r:'The Final',m:`${fa?.n||'?'} v ${fb?.n||'?'}`,w:st.fin});
+  if(rows.length){
+    h+=`<div class="results-table">`;
+    rows.forEach(r=>{const t=teamObj(r.w);h+=`<div class="result-row"><span class="result-rnd">${r.r}</span><span class="result-m">${r.m}</span><span class="result-w">${t?.f||''} ${r.w}</span></div>`;});
+    h+=`</div>`;
+  }else{
+    h+=`<p style="color:var(--text3);font-size:13px;text-align:center;padding:2rem 0">Start picking on the Group Stage tab to see your full bracket here.</p>`;
+  }
+  h+=`<div class="btn-row">
+    <button class="abtn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <button class="abtn" onclick="resetAll()">🔄 Reset All Picks</button>
+  </div>`;
+  document.getElementById('summary').innerHTML=h;
+}
+
+/* ---- PROPAGATE ---- */
+function propagateAll(){
+  const rm2=r32m();
+  st.r32=st.r32.map((w,i)=>{if(!w)return null;const[a,b]=rm2[i];if(!a||!b||(a.n!==w&&b.n!==w))return null;return w;});
+  const lm=r16m();
+  st.r16=st.r16.map((w,i)=>{if(!w)return null;const[a,b]=lm[i];if(!a||!b||(a.n!==w&&b.n!==w))return null;return w;});
+  const qm2=qfm();
+  st.qf=st.qf.map((w,i)=>{if(!w)return null;const[a,b]=qm2[i];if(!a||!b||(a.n!==w&&b.n!==w))return null;return w;});
+  const sm2=sfm();
+  st.sf=st.sf.map((w,i)=>{if(!w)return null;const[a,b]=sm2[i];if(!a||!b||(a.n!==w&&b.n!==w))return null;return w;});
+  const[fa,fb]=[st.sf[0]?teamObj(st.sf[0]):null,st.sf[1]?teamObj(st.sf[1]):null];
+  if(st.fin&&fa&&fb&&fa.n!==st.fin&&fb.n!==st.fin)st.fin=null;
+  renderThird();renderR32();renderR16();renderQF();renderSF();renderFinal();renderSummary();
+  saveState();
+}
+
+window.resetAll=function(){
+  if(!confirm('Reset all your picks? This cannot be undone.'))return;
+  Object.assign(st,{gp:{},tp:[],r32:Array(16).fill(null),r16:Array(8).fill(null),qf:Array(4).fill(null),sf:Array(2).fill(null),fin:null,third:null});
+  saveState();
+  renderGroups();renderThird();renderR32();renderR16();renderQF();renderSF();renderFinal();renderSummary();
+};
+
+/* ---- TAB SWITCHING ---- */
+window.showTab=function(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs=['groups','third','r32','r16','qf','sf','final','summary'];
+  document.querySelectorAll('.tab-btn')[tabs.indexOf(id)].classList.add('active');
+  const renders={groups:renderGroups,third:renderThird,r32:renderR32,r16:renderR16,qf:renderQF,sf:renderSF,final:renderFinal,summary:renderSummary};
+  renders[id]();
+};
+
+/* ---- INIT ---- */
+loadState();
+renderGroups();renderR32();renderR16();renderQF();renderSF();renderFinal();renderSummary();
+</script>
+</body>
+</html>
